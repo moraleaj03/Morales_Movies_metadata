@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Metadata RAG</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    form {
+      margin-bottom: 1.25rem;
+    }
+    input[type="text"] {
+      width: 75%;
+      padding: 0.5rem;
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.55rem 0.85rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .error {
+      color: #b00020;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .answer {
+      background: #f3f8ff;
+      border: 1px solid #cfe0ff;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      white-space: pre-wrap;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.5rem;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.95rem;
+    }
+    th {
+      background: #f7f7f7;
+    }
+  </style>
+</head>
+<body>
+  <h1>Movie Metadata RAG Demo</h1>
+  <p>Ask a movie-related question. The app retrieves the top 5 relevant rows and sends them to Ollama.</p>
+
+  <form method="post">
+    <input
+      type="text"
+      name="question"
+      placeholder="Example: Which retrieved movies are sci-fi with high ratings?"
+      value="{{ question }}"
+    >
+    <button type="submit">Ask</button>
+  </form>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if answer %}
+    <h2>LLM Answer</h2>
+    <div class="answer">{{ answer }}</div>
+  {% endif %}
+
+  {% if retrieved_rows %}
+    <h2>Retrieved Rows (Top 5)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Similarity Score</th>
+          <th>Overview</th>
+          <th>Genres</th>
+          <th>Release Date</th>
+          <th>Vote Average</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in retrieved_rows %}
+          <tr>
+            <td>{{ row.title }}</td>
+            <td>{{ "%.4f"|format(row.similarity_score) }}</td>
+            <td>{{ row.overview }}</td>
+            <td>{{ row.genres }}</td>
+            <td>{{ row.release_date }}</td>
+            <td>{{ row.vote_average }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</body>
+</html>
